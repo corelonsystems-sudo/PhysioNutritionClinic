@@ -1,0 +1,127 @@
+{% extends 'members/portal/base_theme.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Transactions{% endblock %}
+{% block show_back %}true{% endblock %}
+
+{% block content %}
+<!-- Balance Card -->
+<div class="balance-card">
+    <div class="balance-label">Current Balance</div>
+    <div class="balance-amount">Shs {{ member.total_savings|floatformat:0|intcomma }}</div>
+</div>
+
+<!-- Filter Options -->
+<div class="card">
+    <form method="GET" action="">
+        <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end;">
+            <div>
+                <label style="font-size: 10px; color: var(--text-light); display: block; margin-bottom: 4px;">FROM</label>
+                <input type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}" class="form-control" style="font-size: 11px; padding: 8px; border-radius: 6px; border: 1px solid #E2E8F0;">
+            </div>
+            <div>
+                <label style="font-size: 10px; color: var(--text-light); display: block; margin-bottom: 4px;">TO</label>
+                <input type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}" class="form-control" style="font-size: 11px; padding: 8px; border-radius: 6px; border: 1px solid #E2E8F0;">
+            </div>
+            <button type="submit" class="btn btn-primary" style="padding: 8px 15px; font-size: 11px;">
+                <i class="bi bi-funnel"></i>
+            </button>
+        </div>
+        
+        <div style="margin-top: 12px;">
+            <label style="font-size: 10px; color: var(--text-light); display: block; margin-bottom: 4px;">TRANSACTION TYPE</label>
+            <select name="transaction_type" class="form-control" style="font-size: 11px; padding: 8px; border-radius: 6px; border: 1px solid #E2E8F0;">
+                <option value="">All Types</option>
+                <option value="deposit">Deposit</option>
+                <option value="withdrawal">Withdrawal</option>
+                <option value="savings_deposit">Savings Deposit</option>
+                <option value="savings_withdrawal">Savings Withdrawal</option>
+                <option value="loan_disbursement">Loan Disbursement</option>
+                <option value="loan_repayment">Loan Repayment</option>
+            </select>
+        </div>
+    </form>
+</div>
+
+<!-- Transaction Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #E6FFFA; color: #48BB78;">
+            <i class="bi bi-arrow-down-circle"></i>
+        </div>
+        <div class="stat-value" style="color: #48BB78;">{{ total_deposits }}</div>
+        <div class="stat-label">Deposits</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #FFF5F5; color: #F56565;">
+            <i class="bi bi-arrow-up-circle"></i>
+        </div>
+        <div class="stat-value" style="color: #F56565;">{{ total_withdrawals }}</div>
+        <div class="stat-label">Withdrawals</div>
+    </div>
+</div>
+
+<!-- Transaction List -->
+<div class="card">
+    <div class="card-header">All Transactions</div>
+    
+    {% if transactions %}
+        <table class="compact-table">
+            <thead>
+                <tr>
+                    <th>DATE</th>
+                    <th>TYPE</th>
+                    <th style="text-align: right;">AMOUNT</th>
+                    <th style="text-align: center;">STATUS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr>
+                    <td>{{ transaction.transaction_date|date:"d/m/Y" }}</td>
+                    <td>{{ transaction.get_transaction_type_display }}</td>
+                    <td style="text-align: right; font-weight: 600; color: {% if transaction.transaction_type == 'deposit' or transaction.transaction_type == 'savings_deposit' %}#48BB78{% else %}#F56565{% endif %};">
+                        {% if transaction.transaction_type == 'deposit' or transaction.transaction_type == 'savings_deposit' %}+{% else %}-{% endif %}
+                        Shs {{ transaction.amount|floatformat:0|intcomma }}
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 9px; font-weight: 600; 
+                            {% if transaction.status == 'completed' %}background: #E6FFFA; color: #48BB78;
+                            {% elif transaction.status == 'pending' %}background: #FEF5E7; color: #ED8936;
+                            {% else %}background: #FFF5F5; color: #F56565;{% endif %}">
+                            {{ transaction.get_status_display|upper }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <!-- Pagination -->
+        {% if transactions.has_other_pages %}
+        <div style="padding: 15px 10px; text-align: center; border-top: 1px solid #F5F7FA;">
+            <div style="display: flex; justify-content: center; gap: 5px; font-size: 11px;">
+                {% if transactions.has_previous %}
+                    <a href="?page={{ transactions.previous_page_number }}" style="padding: 5px 10px; background: var(--light-gray); color: var(--text-dark); text-decoration: none; border-radius: 5px;">Previous</a>
+                {% endif %}
+                
+                <span style="padding: 5px 10px; background: var(--navy-blue); color: white; border-radius: 5px;">{{ transactions.number }}</span>
+                
+                {% if transactions.has_next %}
+                    <a href="?page={{ transactions.next_page_number }}" style="padding: 5px 10px; background: var(--light-gray); color: var(--text-dark); text-decoration: none; border-radius: 5px;">Next</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    {% else %}
+        <p style="text-align: center; padding: 30px; color: var(--text-light); font-size: 12px;">
+            <i class="bi bi-inbox" style="font-size: 36px; display: block; margin-bottom: 10px; opacity: 0.5;"></i>
+            No transactions found
+        </p>
+    {% endif %}
+</div>
+
+<div style="height: 20px;"></div>
+{% endblock %}

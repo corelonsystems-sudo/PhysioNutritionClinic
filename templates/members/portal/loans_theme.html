@@ -1,0 +1,227 @@
+{% extends 'members/portal/base_theme.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Loans{% endblock %}
+{% block show_back %}true{% endblock %}
+
+{% block content %}
+<!-- Loan Summary Cards -->
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;">
+    <div class="stat-card" style="background: linear-gradient(135deg, #4A90E2, #357ABD);">
+        <div style="color: white; text-align: center;">
+            <div style="font-size: 10px; opacity: 0.9; margin-bottom: 5px;">TOTAL BORROWED</div>
+            <div style="font-size: 18px; font-weight: 700;">Shs {{ total_borrowed|floatformat:0|intcomma }}</div>
+        </div>
+    </div>
+    
+    <div class="stat-card" style="background: linear-gradient(135deg, #48BB78, #38A169);">
+        <div style="color: white; text-align: center;">
+            <div style="font-size: 10px; opacity: 0.9; margin-bottom: 5px;">TOTAL REPAID</div>
+            <div style="font-size: 18px; font-weight: 700;">Shs {{ total_repaid|floatformat:0|intcomma }}</div>
+        </div>
+    </div>
+    
+    <div class="stat-card" style="background: linear-gradient(135deg, #F56565, #C53030);">
+        <div style="color: white; text-align: center;">
+            <div style="font-size: 10px; opacity: 0.9; margin-bottom: 5px;">OUTSTANDING</div>
+            <div style="font-size: 18px; font-weight: 700;">Shs {{ outstanding_balance|floatformat:0|intcomma }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Loans -->
+{% if active_loans %}
+<div class="card">
+    <div class="card-header">Active Loans ({{ active_loans.count }})</div>
+    
+    {% for loan in active_loans %}
+    <div style="{% if not forloop.last %}border-bottom: 1px solid var(--light-gray); padding-bottom: 15px; margin-bottom: 15px;{% endif %}">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+            <div>
+                <div style="font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 3px;">
+                    {{ loan.loan_product.product_name }}
+                </div>
+                <div style="font-size: 10px; color: var(--text-light);">
+                    Applied: {{ loan.application_date|date:"d M Y" }}
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 16px; font-weight: 700; color: var(--danger);">
+                    Shs {{ loan.approved_amount|add:0|add:loan.total_repaid|floatformat:0|intcomma }}
+                </div>
+                <div style="font-size: 9px; color: var(--text-light); text-transform: uppercase;">BALANCE</div>
+            </div>
+        </div>
+        
+        <table class="compact-table">
+            <tr>
+                <td style="font-weight: 600; width: 50%;">Loan Amount</td>
+                <td style="font-weight: 700;">Shs {{ loan.approved_amount|floatformat:0|intcomma }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: 600;">Interest Rate</td>
+                <td>{{ loan.loan_product.interest_rate }}% per {{ loan.loan_product.get_interest_period_display|default:"period" }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: 600;">Loan Term</td>
+                <td>{{ loan.loan_term }} months</td>
+            </tr>
+            <tr>
+                <td style="font-weight: 600;">Disbursement Date</td>
+                <td>{{ loan.disbursement_date|date:"d M Y"|default:"Pending" }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: 600;">Total Repaid</td>
+                <td style="color: var(--success); font-weight: 700;">Shs {{ loan.total_repaid|default:0|floatformat:0|intcomma }}</td>
+            </tr>
+            <tr style="background: #FFF5F5;">
+                <td style="font-weight: 700; color: var(--danger);">Outstanding Balance</td>
+                <td style="font-weight: 700; color: var(--danger);">Shs {{ loan.approved_amount|add:0|floatformat:0|intcomma }}</td>
+            </tr>
+        </table>
+        
+        <!-- Progress Bar -->
+        {% if loan.approved_amount and loan.approved_amount > 0 %}
+        <div style="margin-top: 12px;">
+            <div style="display: flex; justify-content: space-between; font-size: 9px; color: var(--text-light); margin-bottom: 4px;">
+                <span>Repayment Progress</span>
+                <span>{% widthratio loan.total_repaid|default:0 loan.approved_amount 100 %}%</span>
+            </div>
+            <div style="height: 6px; background: #E2E8F0; border-radius: 3px; overflow: hidden;">
+                <div style="height: 100%; background: linear-gradient(90deg, #48BB78, #38A169); width: {% widthratio loan.total_repaid|default:0 loan.approved_amount 100 %}%;"></div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Loan Repayments for this loan -->
+        {% with loan_payments=loan.loanrepayment_set.all %}
+        {% if loan_payments %}
+        <details style="margin-top: 15px;">
+            <summary style="cursor: pointer; font-size: 11px; font-weight: 600; color: var(--primary); padding: 8px; background: #F7FAFC; border-radius: 6px;">
+                <i class="bi bi-list-ul"></i> View Repayment History ({{ loan_payments.count }})
+            </summary>
+            <div style="margin-top: 10px; padding: 10px; background: #FAFAFA; border-radius: 6px;">
+                {% for payment in loan_payments|slice:":10" %}
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; {% if not forloop.last %}border-bottom: 1px solid #E2E8F0;{% endif %}">
+                    <div style="font-size: 10px;">
+                        <div style="font-weight: 600; margin-bottom: 2px;">{{ payment.payment_date|date:"d M Y" }}</div>
+                        <div style="color: var(--text-light); font-size: 9px;">{{ payment.payment_method|title }}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-weight: 700; color: var(--success); font-size: 11px;">Shs {{ payment.amount|floatformat:0|intcomma }}</div>
+                        {% if payment.reference_number %}
+                        <div style="font-size: 8px; color: var(--text-light);">Ref: {{ payment.reference_number }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </details>
+        {% endif %}
+        {% endwith %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Pending Loans -->
+{% if pending_loans %}
+<div class="card">
+    <div class="card-header" style="color: var(--warning);">Pending Applications ({{ pending_loans.count }})</div>
+    
+    <table class="compact-table">
+        <thead>
+            <tr>
+                <th>LOAN PRODUCT</th>
+                <th>AMOUNT</th>
+                <th>DATE</th>
+                <th>STATUS</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for loan in pending_loans %}
+            <tr>
+                <td>{{ loan.loan_product.product_name }}</td>
+                <td>Shs {{ loan.requested_amount|floatformat:0|intcomma }}</td>
+                <td>{{ loan.application_date|date:"d/m/Y" }}</td>
+                <td>
+                    <span style="display: inline-block; padding: 2px 8px; background: #FEF5E7; color: #ED8936; border-radius: 8px; font-size: 9px; font-weight: 600;">
+                        PENDING
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<!-- Loan Repayment History -->
+{% if loan_repayments %}
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-clock-history"></i> Recent Repayments
+    </div>
+    
+    <table class="compact-table">
+        <thead>
+            <tr>
+                <th>DATE</th>
+                <th>LOAN</th>
+                <th>AMOUNT</th>
+                <th>METHOD</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for repayment in loan_repayments %}
+            <tr>
+                <td style="font-size: 11px;">{{ repayment.payment_date|date:"d M Y" }}</td>
+                <td style="font-size: 11px;">
+                    <div style="font-weight: 600; margin-bottom: 2px;">{{ repayment.loan.loan_product.product_name }}</div>
+                    <div style="font-size: 9px; color: var(--text-light);">Ref: {{ repayment.reference_number|default:"N/A" }}</div>
+                </td>
+                <td style="font-weight: 700; color: var(--success);">Shs {{ repayment.amount|floatformat:0|intcomma }}</td>
+                <td>
+                    <span style="display: inline-block; padding: 2px 6px; background: #E6F7FF; color: #1890FF; border-radius: 6px; font-size: 9px; font-weight: 600;">
+                        {{ repayment.payment_method|upper }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div style="text-align: center; padding: 10px; border-top: 1px solid var(--light-gray);">
+        <div style="font-size: 10px; color: var(--text-light);">
+            Showing last {{ loan_repayments|length }} repayment{{ loan_repayments|length|pluralize }}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Completed Loans -->
+{% if completed_loans.count > 0 %}
+<div class="card">
+    <div class="card-header" style="color: var(--success);">
+        <i class="bi bi-check-circle"></i> Completed Loans
+    </div>
+    <div style="text-align: center; padding: 20px;">
+        <div style="font-size: 32px; font-weight: 700; color: var(--success);">{{ completed_loans.count }}</div>
+        <div style="font-size: 11px; color: var(--text-light); text-transform: uppercase;">Successfully Repaid</div>
+    </div>
+</div>
+{% endif %}
+
+<!-- No Loans Message -->
+{% if not active_loans and not pending_loans %}
+<div class="card">
+    <p style="text-align: center; padding: 30px; color: var(--text-light); font-size: 12px;">
+        <i class="bi bi-cash-stack" style="font-size: 36px; display: block; margin-bottom: 10px; opacity: 0.5;"></i>
+        No active loans
+    </p>
+</div>
+{% endif %}
+
+<div style="height: 20px;"></div>
+{% endblock %}

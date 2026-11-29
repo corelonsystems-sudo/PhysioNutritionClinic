@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #2E8B57 0%, #FFD700 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+        .celebration {
+            font-size: 48px;
+            margin: 10px 0;
+        }
+        .content {
+            background: white;
+            padding: 20px;
+            border: 1px solid #ddd;
+        }
+        .loan-summary {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border: 1px solid #e0e0e0;
+            border-left: 4px solid #2E8B57;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #666;
+        }
+        .detail-value {
+            color: #2E8B57;
+            font-weight: bold;
+        }
+        .achievement-box {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-left: 4px solid #FFD700;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        .achievement-box h3 {
+            color: #f57c00;
+            margin-top: 0;
+        }
+        .highlight {
+            background: white;
+            border-left: 4px solid #2E8B57;
+            padding: 15px;
+            margin: 15px 0;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+        }
+        .footer {
+            background: #333;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 0 0 5px 5px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="celebration">🎉 🎊 🏆</div>
+        <h1>Congratulations!</h1>
+        <h2>Loan Fully Repaid!</h2>
+    </div>
+    
+    <div class="content">
+        <p>Dear {{ member.get_full_name }},</p>
+        
+        <div class="achievement-box">
+            <h3>🌟 ACHIEVEMENT UNLOCKED 🌟</h3>
+            <p style="font-size: 18px; margin: 10px 0;">
+                <strong>You have successfully completed your loan repayment!</strong>
+            </p>
+            <p style="font-size: 24px; color: #2E8B57; font-weight: bold; margin: 15px 0;">
+                UGX {{ loan.approved_amount|floatformat:0 }}
+            </p>
+            <p>FULLY REPAID</p>
+        </div>
+        
+        <p>We are thrilled to inform you that you have successfully completed the repayment of your loan. 
+        This is a significant financial achievement, and we want to congratulate you on your commitment and discipline!</p>
+        
+        <div class="loan-summary">
+            <h3>Loan Summary</h3>
+            
+            <div class="detail-row">
+                <span class="detail-label">Loan Number:</span>
+                <span class="detail-value">{{ loan.loan_number }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Disbursement Date:</span>
+                <span class="detail-value">{{ loan.disbursement_date }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Completion Date:</span>
+                <span class="detail-value">{{ loan.actual_completion_date }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Loan Amount:</span>
+                <span class="detail-value">UGX {{ loan.approved_amount|floatformat:0 }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Total Paid:</span>
+                <span class="detail-value">UGX {{ loan.total_paid|floatformat:0 }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Repayment Period:</span>
+                <span class="detail-value">{{ loan.repayment_period_months }} months</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Status:</span>
+                <span style="color: #2E8B57; font-weight: bold; font-size: 16px;">✅ COMPLETED</span>
+            </div>
+        </div>
+        
+        <div class="highlight">
+            <h4>📈 Your SACCO Benefits</h4>
+            <p>As a member in good standing with a completed loan, you now have:</p>
+            <ul>
+                <li>✅ Enhanced credit history with our SACCO</li>
+                <li>✅ Eligibility for larger loan amounts</li>
+                <li>✅ Improved borrowing terms for future loans</li>
+                <li>✅ Continued access to all SACCO services</li>
+            </ul>
+        </div>
+        
+        <h4>What's Next?</h4>
+        <p>Your excellent repayment record means you're now eligible to:</p>
+        <ul>
+            <li>Apply for a new loan if needed</li>
+            <li>Increase your savings contributions</li>
+            <li>Benefit from improved loan terms based on your track record</li>
+            <li>Serve as a guarantor for other members</li>
+        </ul>
+        
+        <p><strong>Thank you for being a valued and responsible member of our SACCO!</strong></p>
+        
+        <p>Your commitment to financial responsibility sets an excellent example for our community. 
+        We look forward to continuing to serve your financial needs.</p>
+        
+        <p style="text-align: center; margin-top: 30px; font-size: 18px; color: #2E8B57; font-weight: bold;">
+            🎊 Well Done! 🎊
+        </p>
+        
+        <p style="color: #666; font-size: 12px; margin-top: 30px;">
+            <strong>Note:</strong> Keep this email for your records. This serves as confirmation that loan 
+            <strong>{{ loan.loan_number }}</strong> has been fully repaid and closed.
+        </p>
+    </div>
+    
+    <div class="footer">
+        <p><strong>PhysioNutrition Clinic SACCO</strong></p>
+        <p>Building Financial Security Together</p>
+        <p style="margin-top: 10px;">This is an automated notification. Please do not reply to this email.</p>
+    </div>
+</body>
+</html>

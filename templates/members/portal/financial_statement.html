@@ -1,0 +1,234 @@
+{% extends 'members/portal/base_theme.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Financial Statement{% endblock %}
+{% block show_back %}true{% endblock %}
+
+{% block content %}
+<style>
+    @media print {
+        .top-bar, .bottom-nav, .btn, .no-print {
+            display: none !important;
+        }
+        body {
+            background: white;
+            padding: 0;
+        }
+        .card {
+            box-shadow: none;
+            page-break-inside: avoid;
+        }
+    }
+</style>
+
+<!-- Period Selection -->
+<div class="card no-print">
+    <form method="GET" action="">
+        <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end;">
+            <div>
+                <label style="font-size: 10px; color: var(--text-light); display: block; margin-bottom: 4px;">FROM</label>
+                <input type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}" class="form-control" style="font-size: 11px; padding: 8px; border-radius: 6px; border: 1px solid #E2E8F0;">
+            </div>
+            <div>
+                <label style="font-size: 10px; color: var(--text-light); display: block; margin-bottom: 4px;">TO</label>
+                <input type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}" class="form-control" style="font-size: 11px; padding: 8px; border-radius: 6px; border: 1px solid #E2E8F0;">
+            </div>
+            <button type="submit" class="btn btn-primary" style="padding: 8px 15px; font-size: 11px;">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Statement Header -->
+<div class="card" style="background: var(--navy-blue); color: white; text-align: center;">
+    <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 8px;">FINANCIAL STATEMENT</h2>
+    <p style="font-size: 11px; opacity: 0.9; margin-bottom: 5px;">{{ member.get_full_name }}</p>
+    <p style="font-size: 10px; opacity: 0.8;">Member #: {{ member.member_number }}</p>
+    <p style="font-size: 10px; opacity: 0.8; margin-top: 10px;">Period: {{ date_from|date:"d M Y" }} - {{ date_to|date:"d M Y" }}</p>
+</div>
+
+<!-- Financial Summary Cards -->
+<div class="stats-grid" style="grid-template-columns: repeat(2, 1fr);">
+    <div class="stat-card" style="background: linear-gradient(135deg, #48BB78, #38A169);">
+        <div style="color: white; text-align: center;">
+            <div style="font-size: 10px; opacity: 0.9; margin-bottom: 5px;">NET WORTH</div>
+            <div style="font-size: 20px; font-weight: 700;">Shs {{ net_worth|floatformat:0|intcomma }}</div>
+        </div>
+    </div>
+    
+    <div class="stat-card" style="background: linear-gradient(135deg, #4A90E2, #357ABD);">
+        <div style="color: white; text-align: center;">
+            <div style="font-size: 10px; opacity: 0.9; margin-bottom: 5px;">TOTAL ASSETS</div>
+            <div style="font-size: 20px; font-weight: 700;">Shs {{ total_assets|floatformat:0|intcomma }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Assets Section -->
+<div class="card">
+    <div class="card-header">Assets</div>
+    <table class="compact-table">
+        <thead>
+            <tr>
+                <th>ACCOUNT</th>
+                <th style="text-align: right;">AMOUNT</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for account in savings_accounts %}
+            <tr>
+                <td>Savings - {{ account.account_type|default:"General" }}</td>
+                <td style="text-align: right; font-weight: 600;">Shs {{ account.current_balance|floatformat:0|intcomma }}</td>
+            </tr>
+            {% endfor %}
+            <tr>
+                <td>Share Capital</td>
+                <td style="text-align: right; font-weight: 600;">Shs {{ total_shares|floatformat:0|intcomma }}</td>
+            </tr>
+            <tr style="background: var(--light-gray); font-weight: 700;">
+                <td>TOTAL ASSETS</td>
+                <td style="text-align: right;">Shs {{ total_assets|floatformat:0|intcomma }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Liabilities Section -->
+<div class="card">
+    <div class="card-header">Liabilities</div>
+    <table class="compact-table">
+        <thead>
+            <tr>
+                <th>LOAN</th>
+                <th style="text-align: right;">DISBURSED</th>
+                <th style="text-align: right;">BALANCE</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if active_loans %}
+                {% for loan in active_loans %}
+                <tr>
+                    <td>{{ loan.loan_product.product_name }}</td>
+                    <td style="text-align: right;">Shs {{ loan.approved_amount|floatformat:0|intcomma }}</td>
+                    <td style="text-align: right; font-weight: 600; color: var(--danger);">
+                        Shs {{ loan.approved_amount|floatformat:0|intcomma|add:0|add:loan.total_repaid|floatformat:0|intcomma }}
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr style="background: var(--light-gray); font-weight: 700;">
+                    <td colspan="2">TOTAL LIABILITIES</td>
+                    <td style="text-align: right; color: var(--danger);">Shs {{ total_loan_balance|floatformat:0|intcomma }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-light); padding: 20px;">No active loans</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Income & Expenses -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+    <!-- Income -->
+    <div class="card">
+        <div class="card-header" style="color: var(--success);">Income (Period)</div>
+        <div style="text-align: center; padding: 15px 0;">
+            <div style="font-size: 10px; color: var(--text-light); margin-bottom: 5px;">TOTAL DEPOSITS</div>
+            <div style="font-size: 18px; font-weight: 700; color: var(--success);">
+                +Shs {{ total_income|floatformat:0|intcomma }}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Expenses -->
+    <div class="card">
+        <div class="card-header" style="color: var(--danger);">Expenses (Period)</div>
+        <div style="text-align: center; padding: 15px 0;">
+            <div style="font-size: 10px; color: var(--text-light); margin-bottom: 5px;">TOTAL WITHDRAWALS</div>
+            <div style="font-size: 18px; font-weight: 700; color: var(--danger);">
+                -Shs {{ total_expenses|floatformat:0|intcomma }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Net Income/Loss -->
+<div class="card" style="background: {% if net_income >= 0 %}#E6FFFA{% else %}#FFF5F5{% endif %}; border-left: 4px solid {% if net_income >= 0 %}var(--success){% else %}var(--danger){% endif %};">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <div style="font-size: 10px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px;">
+                Net {% if net_income >= 0 %}Income{% else %}Loss{% endif %} (Period)
+            </div>
+            <div style="font-size: 20px; font-weight: 700; color: {% if net_income >= 0 %}var(--success){% else %}var(--danger){% endif %};">
+                {% if net_income >= 0 %}+{% endif %}Shs {{ net_income|floatformat:0|intcomma }}
+            </div>
+        </div>
+        <i class="bi bi-{% if net_income >= 0 %}graph-up-arrow{% else %}graph-down-arrow{% endif %}" style="font-size: 32px; color: {% if net_income >= 0 %}var(--success){% else %}var(--danger){% endif %}; opacity: 0.3;"></i>
+    </div>
+</div>
+
+<!-- Recent Income Transactions -->
+{% if income_transactions %}
+<div class="card">
+    <div class="card-header">Recent Deposits (Top 10)</div>
+    <table class="compact-table">
+        <thead>
+            <tr>
+                <th>DATE</th>
+                <th>TYPE</th>
+                <th style="text-align: right;">AMOUNT</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for txn in income_transactions %}
+            <tr>
+                <td>{{ txn.transaction_date|date:"d/m/Y" }}</td>
+                <td>{{ txn.get_transaction_type_display }}</td>
+                <td style="text-align: right; font-weight: 600; color: var(--success);">
+                    +Shs {{ txn.amount|floatformat:0|intcomma }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<!-- Recent Expense Transactions -->
+{% if expense_transactions %}
+<div class="card">
+    <div class="card-header">Recent Withdrawals (Top 10)</div>
+    <table class="compact-table">
+        <thead>
+            <tr>
+                <th>DATE</th>
+                <th>TYPE</th>
+                <th style="text-align: right;">AMOUNT</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for txn in expense_transactions %}
+            <tr>
+                <td>{{ txn.transaction_date|date:"d/m/Y" }}</td>
+                <td>{{ txn.get_transaction_type_display }}</td>
+                <td style="text-align: right; font-weight: 600; color: var(--danger);">
+                    -Shs {{ txn.amount|floatformat:0|intcomma }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<!-- Print Button -->
+<button class="btn btn-primary btn-block no-print" onclick="window.print()" style="margin-top: 10px;">
+    <i class="bi bi-printer"></i> PRINT STATEMENT
+</button>
+
+<!-- Spacer -->
+<div style="height: 20px;"></div>
+{% endblock %}

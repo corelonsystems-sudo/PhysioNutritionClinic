@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background: white;
+            padding: 20px;
+            border: 1px solid #ddd;
+        }
+        .transaction-details {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #dc2626;
+            margin: 15px 0;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #666;
+        }
+        .detail-value {
+            color: #dc2626;
+            font-weight: bold;
+        }
+        .amount {
+            font-size: 24px;
+            color: #dc2626;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+        }
+        .footer {
+            background: #333;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 0 0 5px 5px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>💸 Savings Withdrawal Confirmation</h1>
+    </div>
+    
+    <div class="content">
+        <p>Dear {{ member.get_full_name }},</p>
+        
+        <p>Your savings withdrawal has been successfully processed!</p>
+        
+        <div class="amount">
+            UGX {{ transaction.amount|floatformat:0 }}
+        </div>
+        
+        <div class="transaction-details">
+            <h3>Transaction Details</h3>
+            
+            <div class="detail-row">
+                <span class="detail-label">Transaction Number:</span>
+                <span class="detail-value">{{ transaction.transaction_number }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Date:</span>
+                <span class="detail-value">{{ transaction.transaction_date }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Amount Withdrawn:</span>
+                <span class="detail-value">UGX {{ transaction.amount|floatformat:0 }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">Payment Method:</span>
+                <span class="detail-value">{{ transaction.get_payment_method_display }}</span>
+            </div>
+            
+            {% if transaction.balance_after %}
+            <div class="detail-row">
+                <span class="detail-label">New Balance:</span>
+                <span class="detail-value">UGX {{ transaction.balance_after|floatformat:0 }}</span>
+            </div>
+            {% endif %}
+            
+            <div class="detail-row">
+                <span class="detail-label">Processed By:</span>
+                <span class="detail-value">{{ transaction.processed_by.get_full_name }}</span>
+            </div>
+        </div>
+        
+        <p>Your funds have been disbursed successfully. Please ensure you received the correct amount.</p>
+        
+        <p style="color: #666; font-size: 12px; margin-top: 30px;">
+            <strong>Note:</strong> Keep this email for your records. If you have any questions about this transaction, 
+            please contact us immediately with your transaction number.
+        </p>
+    </div>
+    
+    <div class="footer">
+        <p><strong>PhysioNutrition Clinic SACCO</strong></p>
+        <p>This is an automated notification. Please do not reply to this email.</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,148 @@
+{% extends 'members/portal/base_theme.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Account{% endblock %}
+{% block show_back %}true{% endblock %}
+
+{% block content %}
+<!-- User Profile Header -->
+<div class="card" style="background: var(--navy-blue); color: white; text-align: center;">
+    <div style="width: 80px; height: 80px; background: white; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center;">
+        <i class="bi bi-person-circle" style="font-size: 50px; color: var(--navy-blue);"></i>
+    </div>
+    <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 5px;">{{ member.get_full_name|upper }}</h2>
+    <p style="font-size: 11px; opacity: 0.9;">{{ member.email }}</p>
+    <p style="font-size: 10px; opacity: 0.8; margin-top: 8px;">MEMBER #: {{ member.member_number }}</p>
+</div>
+
+<!-- Account Summary -->
+<div class="card">
+    <div class="card-header">Total Balance</div>
+    <div style="text-align: center; padding: 15px 0;">
+        <div style="font-size: 28px; font-weight: 700; color: var(--navy-blue);">
+            Shs {{ member.total_savings|add:member.share_value|floatformat:0|intcomma }}
+        </div>
+        <div style="font-size: 10px; color: var(--text-light); margin-top: 5px; text-transform: uppercase;">
+            Account Number: {{ member.account_number }}
+        </div>
+    </div>
+</div>
+
+<!-- Personal Information -->
+<div class="card">
+    <div class="card-header">Personal Information</div>
+    <table class="compact-table">
+        <tr>
+            <td style="font-weight: 600; width: 40%;">Full Name</td>
+            <td>{{ member.get_full_name }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Email</td>
+            <td>{{ member.email }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Phone</td>
+            <td>{{ member.phone_number|default:"Not provided" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Date of Birth</td>
+            <td>{{ member.date_of_birth|date:"d M Y"|default:"Not provided" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Gender</td>
+            <td>{{ member.get_gender_display|default:"Not specified" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">ID Number</td>
+            <td>{{ member.id_number|default:"Not provided" }}</td>
+        </tr>
+    </table>
+</div>
+
+<!-- Contact Information -->
+<div class="card">
+    <div class="card-header">Contact Information</div>
+    <table class="compact-table">
+        <tr>
+            <td style="font-weight: 600; width: 40%;">Address</td>
+            <td>{{ member.address|default:"Not provided" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">District</td>
+            <td>{{ member.district|default:"Not provided" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Sub-county</td>
+            <td>{{ member.sub_county|default:"Not provided" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Parish</td>
+            <td>{{ member.parish|default:"Not provided" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Village</td>
+            <td>{{ member.village|default:"Not provided" }}</td>
+        </tr>
+    </table>
+</div>
+
+<!-- Membership Details -->
+<div class="card">
+    <div class="card-header">Membership Details</div>
+    <table class="compact-table">
+        <tr>
+            <td style="font-weight: 600; width: 40%;">Member Number</td>
+            <td>{{ member.member_number }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Account Number</td>
+            <td>{{ member.account_number }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Status</td>
+            <td>
+                <span style="display: inline-block; padding: 3px 10px; background: #E6FFFA; color: #48BB78; border-radius: 10px; font-size: 10px; font-weight: 600;">
+                    {{ member.get_membership_status_display|upper }}
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Registration Date</td>
+            <td>{{ member.registration_date|date:"d M Y" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Member Type</td>
+            <td>{{ member.get_member_type_display }}</td>
+        </tr>
+    </table>
+</div>
+
+<!-- Next of Kin -->
+{% if member.next_of_kin_name %}
+<div class="card">
+    <div class="card-header">Next of Kin</div>
+    <table class="compact-table">
+        <tr>
+            <td style="font-weight: 600; width: 40%;">Name</td>
+            <td>{{ member.next_of_kin_name }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Relationship</td>
+            <td>{{ member.next_of_kin_relationship|default:"Not provided" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Phone</td>
+            <td>{{ member.next_of_kin_phone|default:"Not provided" }}</td>
+        </tr>
+    </table>
+</div>
+{% endif %}
+
+<!-- Action Buttons -->
+<button class="btn btn-primary btn-block" onclick="window.location.href='{% url 'members:member_change_password' %}'">
+    <i class="bi bi-key"></i> Change Password
+</button>
+
+<div style="height: 20px;"></div>
+{% endblock %}

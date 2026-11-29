@@ -1,0 +1,113 @@
+{% extends 'members/portal/base_theme.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Shares{% endblock %}
+{% block show_back %}true{% endblock %}
+
+{% block content %}
+<!-- Share Capital Summary -->
+<div class="balance-card">
+    <div class="balance-label">Total Share Capital</div>
+    <div class="balance-amount">Shs {{ member.share_value|floatformat:0|intcomma }}</div>
+    <div class="account-type">{{ member.total_shares }} SHARES</div>
+</div>
+
+<!-- Share Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #EBF4FF; color: #4A90E2;">
+            <i class="bi bi-pie-chart-fill"></i>
+        </div>
+        <div class="stat-value">{{ member.total_shares }}</div>
+        <div class="stat-label">Total Shares</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #E6FFFA; color: #48BB78;">
+            <i class="bi bi-cash-coin"></i>
+        </div>
+        <div class="stat-value">Shs {{ share_value_per_unit|default:1000|floatformat:0|intcomma }}</div>
+        <div class="stat-label">Per Share</div>
+    </div>
+</div>
+
+<!-- Share Information -->
+<div class="card">
+    <div class="card-header">Share Details</div>
+    <table class="compact-table">
+        <tr>
+            <td style="font-weight: 600; width: 50%;">Number of Shares</td>
+            <td>{{ member.total_shares }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Share Value Per Unit</td>
+            <td>Shs {{ share_value_per_unit|default:1000|floatformat:0|intcomma }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Total Share Capital</td>
+            <td style="font-weight: 700; color: var(--navy-blue);">Shs {{ member.share_value|floatformat:0|intcomma }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">Member Type</td>
+            <td>{{ member.get_member_type_display }}</td>
+        </tr>
+    </table>
+</div>
+
+<!-- Share Purchase History -->
+{% if share_purchases %}
+<div class="card">
+    <div class="card-header">Purchase History</div>
+    <table class="compact-table">
+        <thead>
+            <tr>
+                <th>DATE</th>
+                <th>SHARES</th>
+                <th style="text-align: right;">AMOUNT</th>
+                <th style="text-align: center;">STATUS</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for purchase in share_purchases %}
+            <tr>
+                <td>{{ purchase.purchase_date|date:"d/m/Y" }}</td>
+                <td>{{ purchase.number_of_shares }} shares</td>
+                <td style="text-align: right; font-weight: 600; color: var(--navy-blue);">
+                    Shs {{ purchase.total_amount|floatformat:0|intcomma }}
+                </td>
+                <td style="text-align: center;">
+                    <span style="display: inline-block; padding: 2px 8px; background: #E6FFFA; color: #48BB78; border-radius: 8px; font-size: 9px; font-weight: 600;">
+                        {{ purchase.get_status_display|upper }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<!-- Share Benefits -->
+<div class="card">
+    <div class="card-header" style="color: var(--navy-blue);">Share Benefits</div>
+    <div style="font-size: 11px; line-height: 1.6; color: var(--text-dark);">
+        <div style="margin-bottom: 10px; padding: 10px; background: #F7FAFC; border-radius: 8px; border-left: 3px solid var(--navy-blue);">
+            <div style="font-weight: 600; margin-bottom: 3px;">💰 Dividend Earnings</div>
+            <div style="font-size: 10px; color: var(--text-light);">Earn annual dividends based on SACCO performance</div>
+        </div>
+        
+        <div style="margin-bottom: 10px; padding: 10px; background: #F7FAFC; border-radius: 8px; border-left: 3px solid var(--navy-blue);">
+            <div style="font-weight: 600; margin-bottom: 3px;">📊 Voting Rights</div>
+            <div style="font-size: 10px; color: var(--text-light);">Participate in SACCO decision-making</div>
+        </div>
+        
+        <div style="padding: 10px; background: #F7FAFC; border-radius: 8px; border-left: 3px solid var(--navy-blue);">
+            <div style="font-weight: 600; margin-bottom: 3px;">🎯 Loan Eligibility</div>
+            <div style="font-size: 10px; color: var(--text-light);">Higher shares qualify you for larger loans</div>
+        </div>
+    </div>
+</div>
+
+<div style="height: 20px;"></div>
+{% endblock %}

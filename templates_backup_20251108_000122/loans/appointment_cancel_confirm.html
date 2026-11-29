@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Cancel Loan Application - PhysioNutrition SACCO{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Cancel Loan Application</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle"></i> Are you sure you want to cancel this loan application?
+                    </div>
+
+                    <div class="loan application-details">
+                        <h5>Loan Application Details</h5>
+                        <table class="table table-bordered">
+                            <tr>
+                                <th width="30%">Member:</th>
+                                <td>{{ loan application.member.get_full_name }} ({{ loan application.member.member_id }})</td>
+                            </tr>
+                            <tr>
+                                <th>Loan Product:</th>
+                                <td>{{ loan application.loan product.name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Provider:</th>
+                                <td>{{ loan application.provider.get_full_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Date & Time:</th>
+                                <td>{{ loan application.loan application_date|date:"F d, Y" }} at {{ loan application.loan application_time|time:"g:i A" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Duration:</th>
+                                <td>{{ loan application.duration_minutes }} minutes</td>
+                            </tr>
+                            <tr>
+                                <th>Current Status:</th>
+                                <td><span class="badge bg-{{ loan application.status|lower }}">{{ loan application.get_status_display }}</span></td>
+                            </tr>
+                            {% if loan application.notes %}
+                            <tr>
+                                <th>Notes:</th>
+                                <td>{{ loan application.notes }}</td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.GET.next }}">
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% if request.GET.next %}{{ request.GET.next }}{% else %}{% url 'loans:loan application_list' %}{% endif %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> No, Go Back
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-times-circle"></i> Yes, Cancel Loan Application
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

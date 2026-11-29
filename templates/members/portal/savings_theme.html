@@ -1,0 +1,86 @@
+{% extends 'members/portal/base_theme.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Savings{% endblock %}
+{% block show_back %}true{% endblock %}
+
+{% block content %}
+<!-- Total Savings Balance -->
+<div class="balance-card">
+    <div class="balance-label">Total Savings</div>
+    <div class="balance-amount">Shs {{ total_savings|floatformat:0|intcomma }}</div>
+    <div class="account-type">{{ savings_accounts.count }} ACCOUNT{{ savings_accounts.count|pluralize }}</div>
+</div>
+
+<!-- Savings Accounts -->
+{% if savings_accounts %}
+    {% for account in savings_accounts %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+            <div>
+                <div class="card-header" style="margin-bottom: 3px;">{{ account.account_type|default:"Savings Account" }}</div>
+                <div style="font-size: 10px; color: var(--text-light);">Account #: {{ account.account_number }}</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 18px; font-weight: 700; color: var(--navy-blue);">
+                    Shs {{ account.current_balance|floatformat:0|intcomma }}
+                </div>
+                <div style="font-size: 9px; color: var(--text-light); text-transform: uppercase;">BALANCE</div>
+            </div>
+        </div>
+        
+        <!-- Account Details -->
+        <table class="compact-table">
+            <tr>
+                <td style="font-weight: 600; width: 50%;">Interest Rate</td>
+                <td>{{ account.interest_rate|default:"0" }}%</td>
+            </tr>
+            <tr>
+                <td style="font-weight: 600;">Opening Date</td>
+                <td>{{ account.opening_date|date:"d M Y"|default:"N/A" }}</td>
+            </tr>
+            <tr>
+                <td style="font-weight: 600;">Status</td>
+                <td>
+                    <span style="display: inline-block; padding: 3px 8px; background: #E6FFFA; color: #48BB78; border-radius: 10px; font-size: 9px; font-weight: 600;">
+                        ACTIVE
+                    </span>
+                </td>
+            </tr>
+        </table>
+        
+        <!-- Recent Transactions for this account -->
+        {% if account.transactions.all|slice:":3" %}
+        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--light-gray);">
+            <div style="font-size: 10px; font-weight: 600; color: var(--text-light); margin-bottom: 8px; text-transform: uppercase;">Recent Activity</div>
+            {% for txn in account.transactions.all|slice:":3" %}
+            <div class="transaction-item" style="padding: 8px 0;">
+                <div class="transaction-icon {{ txn.transaction_type }}" style="width: 32px; height: 32px; font-size: 14px;">
+                    <i class="bi bi-arrow-{% if txn.transaction_type == 'savings_deposit' %}down{% else %}up{% endif %}-circle"></i>
+                </div>
+                <div class="transaction-details">
+                    <div class="transaction-title" style="font-size: 11px;">{{ txn.get_transaction_type_display }}</div>
+                    <div class="transaction-date">{{ txn.transaction_date|date:"d M Y" }}</div>
+                </div>
+                <div class="transaction-amount" style="font-size: 12px;">
+                    {% if txn.transaction_type == 'savings_deposit' %}+{% else %}-{% endif %}
+                    Shs {{ txn.amount|floatformat:0|intcomma }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p style="text-align: center; padding: 30px; color: var(--text-light); font-size: 12px;">
+            <i class="bi bi-piggy-bank" style="font-size: 36px; display: block; margin-bottom: 10px; opacity: 0.5;"></i>
+            No savings accounts yet
+        </p>
+    </div>
+{% endif %}
+
+<div style="height: 20px;"></div>
+{% endblock %}

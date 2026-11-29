@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Confirm Loan Application</h4>
+        </div>
+        <div class="card-body">
+            <h5>Loan Application Details</h5>
+            <div class="mb-4">
+                <p><strong>Member:</strong> {{ loan application.member.get_full_name }}</p>
+                <p><strong>Date:</strong> {{ loan application.loan application_date|date:"F j, Y" }}</p>
+                <p><strong>Time:</strong> {{ loan application.loan application_time|time:"g:i A" }}</p>
+                <p><strong>Loan Product:</strong> {{ loan application.loan product.name }}</p>
+                <p><strong>Status:</strong> {{ loan application.get_status_display }}</p>
+            </div>
+            
+            <form method="post" class="mt-4">
+                {% csrf_token %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Are you sure you want to confirm this loan application?
+                </div>
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'loans:loan application_detail' loan application.id %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Go Back
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> Confirm Loan Application
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
